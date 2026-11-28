@@ -1,0 +1,68 @@
+@base = http://localhost:3000
+
+### Verificar que el servidor responde
+GET {{base}}/health
+
+### Obtener todos los productos
+GET {{base}}/api/products
+
+### Crear un producto
+POST {{base}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Auriculares Bluetooth",
+    "description": "Auriculares inalámbricos",
+    "price": 45000,
+    "stock": 10
+}
+
+### Obtener un producto por ID
+GET {{base}}/api/products/6b0b39809013961f867bc9e0
+
+### Actualizar un producto
+PUT {{base}}/api/products/6b0b39809013961f867bc9e0
+Content-Type: application/json
+
+{
+    "price": 50000,
+    "stock": 5
+}
+
+### Eliminar un producto
+DELETE {{base}}/api/products/6b0b39809013961f867bc9e0
+
+### Crear un usuario
+POST {{base}}/api/users
+Content-Type: application/json
+
+{
+    "firstName": "Joha",
+    "lastName": "Parrello",
+    "email": "joha.test@example.com",
+    "password": "ShipNow123"
+}
+
+### Obtener todos los usuarios
+GET {{base}}/api/users
+
+### Obtener un usuario por ID
+GET {{base}}/api/users/6b0b41b780e73c73742f98ad
+
+### Actualizar un usuario
+PUT {{base}}/api/users/6b0b41b780e73c73742f98ad
+Content-Type: application/json
+
+{
+    "firstName": "Joha Actualizada",
+    "lastName": "Parrello"
+}
+
+### Eliminar un usuario
+DELETE {{base}}/api/users/6b0b41b780e73c73742f98ad
+
+{
+    "status": "success",
+    "results": 0,
+    "data": []
+}
