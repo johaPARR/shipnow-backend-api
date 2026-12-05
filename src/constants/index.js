@@ -1,13 +1,43 @@
-// Roles de usuario
+
+ // Roles de usuario
 export const USER_ROLES = Object.freeze({
     ADMIN: "ADMIN",
-    USER: "USER"
+    USER: "USER",
+    COURIER: "COURIER"
 });
 
 // Estados de producto
 export const PRODUCT_STATUS = Object.freeze({
     AVAILABLE: "AVAILABLE",
     OUT_OF_STOCK: "OUT_OF_STOCK"
+});
+
+// Estados de los pedidos
+export const ORDER_STATUS = Object.freeze({
+    PENDING: "PENDING",
+    CONFIRMED: "CONFIRMED",
+    PREPARING: "PREPARING",
+    IN_TRANSIT: "IN_TRANSIT",
+    DELIVERED: "DELIVERED",
+    CANCELLED: "CANCELLED"
+});
+
+// Estados de las entregas
+// Estados de las entregas
+export const DELIVERY_STATUS = Object.freeze({
+    PENDING: "PENDING",
+    ASSIGNED: "ASSIGNED",
+    IN_TRANSIT: "IN_TRANSIT",
+    DELIVERED: "DELIVERED",
+    FAILED: "FAILED",
+    CANCELLED: "CANCELLED"
+});
+
+// Prioridades de los pedidos
+export const ORDER_PRIORITY = Object.freeze({
+    LOW: "LOW",
+    MEDIUM: "MEDIUM",
+    HIGH: "HIGH"
 });
 
 // Estados de la respuesta JSON

@@ -76,3 +76,27 @@ Content-Type: application/json
 
 ### Eliminar un usuario
 DELETE {{base}}/api/users/6b0b41b780e73c73742f98ad
+
+
+### MOCKING - Obtener usuarios ficticios
+GET http://localhost:3000/api/mocks/users?qty=2
+
+
+### MOCKING - Obtener pedidos ficticios
+GET http://localhost:3000/api/mocks/orders?qty=2
+
+
+### MOCKING - Obtener entregas ficticias
+GET http://localhost:3000/api/mocks/deliveries?qty=2
+
+
+### MOCKING - Obtener todos los datos ficticios
+GET http://localhost:3000/api/mocks/all?qty=2
+
+
+### MOCKING - Insertar datos de prueba en MongoDB
+POST http://localhost:3000/api/mocks/seed?qty=2
+Content-Type: application/json
+
+### MOCKING - Verificar estados coherentes entre pedidos y entregas
+GET http://localhost:3000/api/mocks/all?qty=10
