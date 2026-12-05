@@ -1,5 +1,32 @@
 import UsersRepository from "../repositories/users.repository.js";
 import bcrypt from "bcryptjs";
+import AppError from "../utils/app-error.js";
+import { ERROR_MESSAGES, HTTP_STATUS } from "../constants/index.js";
+
+const PASSWORD_MIN_LENGTH = 8;
+const SALT_ROUNDS = 10;
+
+// Valida que el email exista y sea un string antes de normalizarlo
+const normalizeEmail = (email) => {
+    if (typeof email !== "string" || !email.trim()) {
+        throw new AppError(
+            ERROR_MESSAGES.EMAIL_REQUIRED,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    return email.toLowerCase().trim();
+};
+
+// Valida que la contraseña sea un string con la longitud mínima
+const validatePassword = (password) => {
+    if (typeof password !== "string" || password.length < PASSWORD_MIN_LENGTH) {
+        throw new AppError(
+            ERROR_MESSAGES.PASSWORD_TOO_SHORT,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+};
 
 class UsersService {
 
@@ -13,7 +40,10 @@ class UsersService {
         const user = await UsersRepository.getById(id);
 
         if (!user) {
-            throw new Error("User not found.");
+            throw new AppError(
+                ERROR_MESSAGES.USER_NOT_FOUND,
+                HTTP_STATUS.NOT_FOUND
+            );
         }
 
         return user;
@@ -21,19 +51,24 @@ class UsersService {
 
     // Crear un usuario
     async create(userData) {
-        const email = userData.email.toLowerCase().trim();
+        // Primero se validan los datos, antes de consultar la base
+        const email = normalizeEmail(userData.email);
+
+        validatePassword(userData.password);
 
         const existingUser = await UsersRepository.getByEmail(email);
 
         if (existingUser) {
-            throw new Error("Email already registered.");
+            throw new AppError(
+                ERROR_MESSAGES.EMAIL_ALREADY_REGISTERED,
+                HTTP_STATUS.CONFLICT
+            );
         }
 
-        if (!userData.password || userData.password.length < 8) {
-            throw new Error("Password must contain at least 8 characters.");
-        }
-
-        const hashedPassword = await bcrypt.hash(userData.password, 10);
+        const hashedPassword = await bcrypt.hash(
+            userData.password,
+            SALT_ROUNDS
+        );
 
         return await UsersRepository.create({
             ...userData,
@@ -47,31 +82,35 @@ class UsersService {
         const user = await UsersRepository.getById(id);
 
         if (!user) {
-            throw new Error("User not found.");
+            throw new AppError(
+                ERROR_MESSAGES.USER_NOT_FOUND,
+                HTTP_STATUS.NOT_FOUND
+            );
         }
 
         const dataToUpdate = { ...userData };
 
-        if (dataToUpdate.email) {
-            dataToUpdate.email = dataToUpdate.email.toLowerCase().trim();
+        if (dataToUpdate.email !== undefined) {
+            dataToUpdate.email = normalizeEmail(dataToUpdate.email);
 
             const existingUser = await UsersRepository.getByEmail(
                 dataToUpdate.email
             );
 
             if (existingUser && existingUser._id.toString() !== id) {
-                throw new Error("Email already registered.");
+                throw new AppError(
+                    ERROR_MESSAGES.EMAIL_ALREADY_REGISTERED,
+                    HTTP_STATUS.CONFLICT
+                );
             }
         }
 
-        if (dataToUpdate.password) {
-            if (dataToUpdate.password.length < 8) {
-                throw new Error("Password must contain at least 8 characters.");
-            }
+        if (dataToUpdate.password !== undefined) {
+            validatePassword(dataToUpdate.password);
 
             dataToUpdate.password = await bcrypt.hash(
                 dataToUpdate.password,
-                10
+                SALT_ROUNDS
             );
         }
 
@@ -83,7 +122,10 @@ class UsersService {
         const deletedUser = await UsersRepository.delete(id);
 
         if (!deletedUser) {
-            throw new Error("User not found.");
+            throw new AppError(
+                ERROR_MESSAGES.USER_NOT_FOUND,
+                HTTP_STATUS.NOT_FOUND
+            );
         }
 
         return deletedUser;

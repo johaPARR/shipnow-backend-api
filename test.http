@@ -17,6 +17,12 @@ Content-Type: application/json
     "stock": 10
 }
 
+### Obtener solo los productos con stock
+GET {{base}}/api/products?inStock=true
+
+### Filtrar productos por rango de precio
+GET {{base}}/api/products?minPrice=1000&maxPrice=50000
+
 ### Obtener un producto por ID
 GET {{base}}/api/products/6b0b39809013961f867bc9e0
 
@@ -43,6 +49,16 @@ Content-Type: application/json
     "password": "ShipNow123"
 }
 
+### Crear un usuario sin email (debe responder 400)
+POST {{base}}/api/users
+Content-Type: application/json
+
+{
+    "firstName": "Joha",
+    "lastName": "Parrello",
+    "password": "ShipNow123"
+}
+
 ### Obtener todos los usuarios
 GET {{base}}/api/users
 
@@ -60,9 +76,3 @@ Content-Type: application/json
 
 ### Eliminar un usuario
 DELETE {{base}}/api/users/6b0b41b780e73c73742f98ad
-
-{
-    "status": "success",
-    "results": 0,
-    "data": []
-}

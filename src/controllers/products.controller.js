@@ -1,111 +1,94 @@
-
 import ProductsService from "../services/products.service.js";
+import {
+    HTTP_STATUS,
+    RESPONSE_STATUS,
+    SUCCESS_MESSAGES
+} from "../constants/index.js";
 
 class ProductsController {
 
     // Obtener todos los productos
-    async getAll(req, res) {
+    async getAll(req, res, next) {
         try {
             const products = await ProductsService.getAll(req.query);
 
-            return res.status(200).json({
-                status: "success",
+            return res.status(HTTP_STATUS.OK).json({
+                status: RESPONSE_STATUS.SUCCESS,
                 results: products.length,
                 data: products
             });
 
         } catch (error) {
-            return res.status(500).json({
-                status: "error",
-                message: error.message
-            });
+            return next(error);
         }
     }
 
     // Obtener un producto por ID
-    async getById(req, res) {
+    async getById(req, res, next) {
         try {
             const { id } = req.params;
 
             const product = await ProductsService.getById(id);
 
-            return res.status(200).json({
-                status: "success",
+            return res.status(HTTP_STATUS.OK).json({
+                status: RESPONSE_STATUS.SUCCESS,
                 data: product
             });
 
         } catch (error) {
-            const statusCode = error.message === "Product not found." ? 404 : 500;
-
-            return res.status(statusCode).json({
-                status: "error",
-                message: error.message
-            });
+            return next(error);
         }
     }
 
     // Crear un producto
-    async create(req, res) {
+    async create(req, res, next) {
         try {
             const newProduct = await ProductsService.create(req.body);
 
-            return res.status(201).json({
-                status: "success",
-                message: "Product created successfully.",
+            return res.status(HTTP_STATUS.CREATED).json({
+                status: RESPONSE_STATUS.SUCCESS,
+                message: SUCCESS_MESSAGES.PRODUCT_CREATED,
                 data: newProduct
             });
 
         } catch (error) {
-            return res.status(400).json({
-                status: "error",
-                message: error.message
-            });
+            return next(error);
         }
     }
 
     // Actualizar un producto
-    async update(req, res) {
+    async update(req, res, next) {
         try {
             const { id } = req.params;
 
             const updatedProduct = await ProductsService.update(id, req.body);
 
-            return res.status(200).json({
-                status: "success",
-                message: "Product updated successfully.",
+            return res.status(HTTP_STATUS.OK).json({
+                status: RESPONSE_STATUS.SUCCESS,
+                message: SUCCESS_MESSAGES.PRODUCT_UPDATED,
                 data: updatedProduct
             });
 
         } catch (error) {
-            const statusCode = error.message === "Product not found." ? 404 : 400;
-
-            return res.status(statusCode).json({
-                status: "error",
-                message: error.message
-            });
+            return next(error);
         }
     }
 
     // Eliminar un producto
-    async delete(req, res) {
+    async delete(req, res, next) {
         try {
             const { id } = req.params;
 
             const deletedProduct = await ProductsService.delete(id);
 
-            return res.status(200).json({
-                status: "success",
-                message: "Product deleted successfully.",
+            return res.status(HTTP_STATUS.OK).json({
+                status: RESPONSE_STATUS.SUCCESS,
+                message: SUCCESS_MESSAGES.PRODUCT_DELETED,
                 data: deletedProduct
             });
 
         } catch (error) {
-            const statusCode = error.message === "Product not found." ? 404 : 500;
-
-            return res.status(statusCode).json({
-                status: "error",
-                message: error.message
-            });
+            return next(error);
         }
     }
 }

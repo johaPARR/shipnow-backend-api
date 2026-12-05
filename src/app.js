@@ -1,6 +1,15 @@
 
 import express from "express";
 import routes from "./routes/index.js";
+import {
+    errorHandler,
+    notFoundHandler
+} from "./middlewares/error.middleware.js";
+import {
+    HTTP_STATUS,
+    RESPONSE_STATUS,
+    SUCCESS_MESSAGES
+} from "./constants/index.js";
 
 const app = express();
 
@@ -13,19 +22,17 @@ app.use("/api", routes);
 
 // Ruta para verificar que la API está funcionando
 app.get("/health", (req, res) => {
-    return res.status(200).json({
-        status: "success",
-        message: "ShipNow API is running."
+    return res.status(HTTP_STATUS.OK).json({
+        status: RESPONSE_STATUS.SUCCESS,
+        message: SUCCESS_MESSAGES.API_RUNNING
     });
 });
 
 // Manejo de rutas inexistentes
-app.use((req, res) => {
-    return res.status(404).json({
-        status: "error",
-        message: "Route not found."
-    });
-});
+app.use(notFoundHandler);
+
+// Manejo centralizado de errores (siempre al final)
+app.use(errorHandler);
 
 export default app;
 
@@ -37,7 +44,8 @@ export default app;
     3. Configura el procesamiento de datos JSON y URL-encoded.
     4. Conecta las rutas principales de la API.
     5. Define el endpoint de health check.
-    6. Gestiona las solicitudes a rutas inexistentes (404).
+    6. Registra el manejo de rutas inexistentes (404) y el
+       manejo centralizado de errores.
 
     IMPORTANTE:
     Este archivo configura la aplicación, pero no inicia
