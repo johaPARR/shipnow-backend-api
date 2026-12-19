@@ -1,13 +1,22 @@
-import { HTTP_STATUS } from "../constants/index.js";
+import { ERROR_DICTIONARY } from "../constants/error-dictionary.js";
 
-// Error tipado: además del mensaje, lleva el código HTTP que corresponde.
-// Los services lo lanzan y el middleware de errores lo traduce a la respuesta.
+// Error base de la API. Recibe un código del diccionario de errores
+// y toma de ahí el mensaje y el status HTTP. "details" es opcional y
+// sirve para dar contexto (campo afectado, rango permitido, etc.).
+// Los services lo lanzan y el middleware lo traduce a la respuesta.
 class AppError extends Error {
-    constructor(message, statusCode = HTTP_STATUS.INTERNAL_SERVER_ERROR) {
-        super(message);
+    constructor(code, details) {
+        const definition = ERROR_DICTIONARY[code];
+
+        super(definition.message);
 
         this.name = "AppError";
-        this.statusCode = statusCode;
+        this.code = code;
+        this.statusCode = definition.status;
+
+        if (details !== undefined) {
+            this.details = details;
+        }
 
         Error.captureStackTrace(this, this.constructor);
     }
