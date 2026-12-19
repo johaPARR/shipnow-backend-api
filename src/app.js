@@ -1,53 +1,25 @@
+import { ERROR_DICTIONARY } from "../constants/error-dictionary.js";
 
-import express from "express";
-import routes from "./routes/index.js";
-import {
-    errorHandler,
-    notFoundHandler
-} from "./middlewares/error.middleware.js";
-import {
-    HTTP_STATUS,
-    RESPONSE_STATUS,
-    SUCCESS_MESSAGES
-} from "./constants/index.js";
+// Error base de la API. Recibe un código del diccionario de errores
+// y toma de ahí el mensaje y el status HTTP. "details" es opcional y
+// sirve para dar contexto (campo afectado, rango permitido, etc.).
+// Los services lo lanzan y el middleware lo traduce a la respuesta.
+class AppError extends Error {
+    constructor(code, details) {
+        const definition = ERROR_DICTIONARY[code];
 
-const app = express();
+        super(definition.message);
 
-// Middlewares globales
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+        this.name = "AppError";
+        this.code = code;
+        this.statusCode = definition.status;
 
-// Rutas principales de la API
-app.use("/api", routes);
+        if (details !== undefined) {
+            this.details = details;
+        }
 
-// Ruta para verificar que la API está funcionando
-app.get("/health", (req, res) => {
-    return res.status(HTTP_STATUS.OK).json({
-        status: RESPONSE_STATUS.SUCCESS,
-        message: SUCCESS_MESSAGES.API_RUNNING
-    });
-});
+        Error.captureStackTrace(this, this.constructor);
+    }
+}
 
-// Manejo de rutas inexistentes
-app.use(notFoundHandler);
-
-// Manejo centralizado de errores (siempre al final)
-app.use(errorHandler);
-
-export default app;
-
-/*
-    APP.JS - RESPONSABILIDADES
-
-    1. Configura la aplicación Express.
-    2. Registra los middlewares globales.
-    3. Configura el procesamiento de datos JSON y URL-encoded.
-    4. Conecta las rutas principales de la API.
-    5. Define el endpoint de health check.
-    6. Registra el manejo de rutas inexistentes (404) y el
-       manejo centralizado de errores.
-
-    IMPORTANTE:
-    Este archivo configura la aplicación, pero no inicia
-    el servidor. Esa responsabilidad corresponde a server.js.
-*/
+export default AppError;

@@ -1,5 +1,4 @@
-
- // Roles de usuario
+// Roles de usuario
 export const USER_ROLES = Object.freeze({
     ADMIN: "ADMIN",
     USER: "USER",
@@ -22,7 +21,6 @@ export const ORDER_STATUS = Object.freeze({
     CANCELLED: "CANCELLED"
 });
 
-// Estados de las entregas
 // Estados de las entregas
 export const DELIVERY_STATUS = Object.freeze({
     PENDING: "PENDING",
@@ -56,30 +54,8 @@ export const HTTP_STATUS = Object.freeze({
     INTERNAL_SERVER_ERROR: 500
 });
 
-// Mensajes de error
-export const ERROR_MESSAGES = Object.freeze({
-    // Generales
-    ROUTE_NOT_FOUND: "Route not found.",
-    INTERNAL_SERVER_ERROR: "Internal server error.",
-    INVALID_ID: "Invalid ID format.",
-    INVALID_VALUE: "Invalid value provided.",
-    INVALID_JSON: "Invalid JSON body.",
-    DUPLICATE_VALUE: "Duplicate value for a unique field.",
-
-    // Productos
-    PRODUCT_NOT_FOUND: "Product not found.",
-    PRODUCT_PRICE_NEGATIVE: "Product price cannot be negative.",
-    PRODUCT_STOCK_INVALID: "Product stock must be a non-negative integer.",
-    INVALID_FILTER_VALUE: "minPrice and maxPrice must be valid numbers.",
-
-    // Usuarios
-    USER_NOT_FOUND: "User not found.",
-    EMAIL_REQUIRED: "Email is required and must be a non-empty string.",
-    EMAIL_ALREADY_REGISTERED: "Email already registered.",
-    PASSWORD_TOO_SHORT: "Password must be a string with at least 8 characters."
-});
-
 // Mensajes de éxito
+// (los mensajes de error ahora están en error-dictionary.js)
 export const SUCCESS_MESSAGES = Object.freeze({
     API_RUNNING: "ShipNow API is running.",
     PRODUCT_CREATED: "Product created successfully.",
@@ -87,5 +63,6 @@ export const SUCCESS_MESSAGES = Object.freeze({
     PRODUCT_DELETED: "Product deleted successfully.",
     USER_CREATED: "User created successfully.",
     USER_UPDATED: "User updated successfully.",
-    USER_DELETED: "User deleted successfully."
+    USER_DELETED: "User deleted successfully.",
+    MOCKS_SEEDED: "Mock data inserted successfully."
 });

@@ -1,9 +1,9 @@
-
 import MocksService from "../services/mocks.service.js";
 
 import {
     HTTP_STATUS,
-    RESPONSE_STATUS
+    RESPONSE_STATUS,
+    SUCCESS_MESSAGES
 } from "../constants/index.js";
 
 class MocksController {
@@ -71,7 +71,7 @@ class MocksController {
 
             return res.status(HTTP_STATUS.CREATED).json({
                 status: RESPONSE_STATUS.SUCCESS,
-                message: "Mock data inserted successfully.",
+                message: SUCCESS_MESSAGES.MOCKS_SEEDED,
                 data: result
             });
         } catch (error) {

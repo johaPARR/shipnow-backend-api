@@ -1,20 +1,18 @@
 import ProductsRepository from "../repositories/products.repository.js";
-import AppError from "../utils/app-error.js";
+import { PRODUCT_STATUS } from "../constants/index.js";
 import {
-    ERROR_MESSAGES,
-    HTTP_STATUS,
-    PRODUCT_STATUS
-} from "../constants/index.js";
+    InvalidFilterValueError,
+    ProductNotFoundError,
+    ProductPriceNegativeError,
+    ProductStockInvalidError
+} from "../utils/domain-errors.js";
 
 // Convierte un query param (siempre llega como string) en número
 const parseNumberFilter = (value) => {
     const number = Number(value);
 
     if (value === "" || Number.isNaN(number)) {
-        throw new AppError(
-            ERROR_MESSAGES.INVALID_FILTER_VALUE,
-            HTTP_STATUS.BAD_REQUEST
-        );
+        throw new InvalidFilterValueError();
     }
 
     return number;
@@ -55,10 +53,7 @@ class ProductsService {
         const product = await ProductsRepository.getById(id);
 
         if (!product) {
-            throw new AppError(
-                ERROR_MESSAGES.PRODUCT_NOT_FOUND,
-                HTTP_STATUS.NOT_FOUND
-            );
+            throw new ProductNotFoundError();
         }
 
         return product;
@@ -67,17 +62,11 @@ class ProductsService {
     // Crear un producto
     async create(productData) {
         if (productData.price < 0) {
-            throw new AppError(
-                ERROR_MESSAGES.PRODUCT_PRICE_NEGATIVE,
-                HTTP_STATUS.BAD_REQUEST
-            );
+            throw new ProductPriceNegativeError();
         }
 
         if (!Number.isInteger(productData.stock) || productData.stock < 0) {
-            throw new AppError(
-                ERROR_MESSAGES.PRODUCT_STOCK_INVALID,
-                HTTP_STATUS.BAD_REQUEST
-            );
+            throw new ProductStockInvalidError();
         }
 
         const productToCreate = {
@@ -93,20 +82,14 @@ class ProductsService {
     // Actualizar un producto
     async update(id, productData) {
         if (productData.price !== undefined && productData.price < 0) {
-            throw new AppError(
-                ERROR_MESSAGES.PRODUCT_PRICE_NEGATIVE,
-                HTTP_STATUS.BAD_REQUEST
-            );
+            throw new ProductPriceNegativeError();
         }
 
         if (
             productData.stock !== undefined &&
             (!Number.isInteger(productData.stock) || productData.stock < 0)
         ) {
-            throw new AppError(
-                ERROR_MESSAGES.PRODUCT_STOCK_INVALID,
-                HTTP_STATUS.BAD_REQUEST
-            );
+            throw new ProductStockInvalidError();
         }
 
         const productToUpdate = { ...productData };
@@ -123,10 +106,7 @@ class ProductsService {
         );
 
         if (!updatedProduct) {
-            throw new AppError(
-                ERROR_MESSAGES.PRODUCT_NOT_FOUND,
-                HTTP_STATUS.NOT_FOUND
-            );
+            throw new ProductNotFoundError();
         }
 
         return updatedProduct;
@@ -137,10 +117,7 @@ class ProductsService {
         const deletedProduct = await ProductsRepository.delete(id);
 
         if (!deletedProduct) {
-            throw new AppError(
-                ERROR_MESSAGES.PRODUCT_NOT_FOUND,
-                HTTP_STATUS.NOT_FOUND
-            );
+            throw new ProductNotFoundError();
         }
 
         return deletedProduct;
